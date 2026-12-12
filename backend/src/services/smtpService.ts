@@ -27,10 +27,15 @@ function getTransporter(sender: SenderCredentials): Transporter {
   const existing = transporterCache.get(sender.id);
   if (existing) return existing;
 
+  const host = process.env.SMTP_OVERRIDE_HOST || sender.smtpHost;
+  const port = Number(process.env.SMTP_OVERRIDE_PORT) || sender.smtpPort;
+  const isOverride = Boolean(process.env.SMTP_OVERRIDE_HOST);
+
   const transporter = nodemailer.createTransport({
-    host: sender.smtpHost,
-    port: sender.smtpPort,
-    secure: sender.smtpPort === 465,
+    host,
+    port,
+    secure: port === 465,
+    ignoreTLS: isOverride,
     pool: true,
     maxConnections: 5,
     auth: {
@@ -51,7 +56,7 @@ export async function sendViaEthereal(
   attachments: StoredAttachment[] = []
 ): Promise<{ messageId: string; previewUrl: string | null }> {
   const transporter = getTransporter(sender);
-
+  
   const info = await transporter.sendMail({
     from: `"${sender.name}" <${sender.email}>`,
     to,
@@ -64,7 +69,9 @@ export async function sendViaEthereal(
       contentType: att.mimeType,
     })),
   });
-
-  const previewUrl = nodemailer.getTestMessageUrl(info) || null;
+  
+  const etherealPreview = nodemailer.getTestMessageUrl(info) || null;
+  const mailpitUrl = process.env.MAILPIT_PUBLIC_URL?.replace(/\/$/, "") || null;
+  const previewUrl = etherealPreview || mailpitUrl;
   return { messageId: info.messageId, previewUrl };
 }
