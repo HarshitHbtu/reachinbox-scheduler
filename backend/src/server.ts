@@ -16,6 +16,7 @@ import {
 import uploadRoutes, { UPLOADS_DIR } from "./routes/uploadRoutes";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT) || 4000;
 
 app.use(

@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
+    "build": "prisma generate",
+    "start": "prisma migrate deploy && tsx prisma/seed.ts && tsx src/server.ts",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:generate": "prisma generate",
     "prisma:seed": "tsx prisma/seed.ts"
   },
   "keywords": [],

@@ -7,6 +7,7 @@ import {
   type AuthenticatedRequest,
 } from "../middleware/authMiddleware";
 
+const isProd = process.env.NODE_ENV === "production";
 const router = Router();
 
 function getGoogleClient(): OAuth2Client {
@@ -88,8 +89,8 @@ router.get("/google/callback", async (req, res) => {
 
     res.cookie("token", sessionToken, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      sameSite: isProd ? "none" : "lax",
+      secure: isProd,
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -109,8 +110,8 @@ router.get("/me", requireAuth, (req: AuthenticatedRequest, res) => {
 router.post("/logout", (_req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
   });
   res.json({ message: "Logged out successfully" });
 });
