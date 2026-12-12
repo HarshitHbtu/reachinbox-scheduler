@@ -13,7 +13,7 @@ It supports persistent delayed job scheduling (zero cron jobs), crash/restart re
 | **Frontend Dashboard (Vercel)** | https://reachinbox-scheduler-iota-liart.vercel.app |
 | **Backend API (Railway)** | https://reachinbox-scheduler-production-e4e44c58.up.railway.app |
 | **Live BullMQ Dashboard** | https://reachinbox-scheduler-production-e4e44c58.up.railway.app/admin/queues |
-| **Hosted SMTP Inbox (Mailpit)** | `https://mailpit-production-b93532ff.up.railway.app` |
+| **Hosted SMTP Inbox (Mailpit)** | https://mailpit-production-b93532ff.up.railway.app |
 <!--| **Demo Video (≤ 5 min)** | `<add-your-loom-or-drive-link>` |-->
 
 ---
