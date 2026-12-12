@@ -1,0 +1,9 @@
+# .gitignore
+node_modules/
+dist/
+.next/
+.env
+.env.local
+*.log
+backend/src/generated/
+backend/uploads/

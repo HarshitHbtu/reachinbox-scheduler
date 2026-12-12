@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EmailStatus {
+  SCHEDULED
+  PROCESSING
+  SENT
+  FAILED
+  RATE_LIMITED
+}
+
+model User {
+  id               String            @id @default(uuid())
+  googleId         String            @unique
+  email            String            @unique
+  name             String
+  avatarUrl        String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  slackIntegration SlackIntegration?
+  emailJobs        EmailJob[]
+}
+
+model SlackIntegration {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  webhookUrl  String
+  teamName    String?
+  channelName String?
+  accessToken String?
+  connectedAt DateTime @default(now())
+}
+
+model SenderAccount {
+  id          String     @id @default(uuid())
+  name        String
+  email       String     @unique
+  smtpHost    String     @default("smtp.ethereal.email")
+  smtpPort    Int        @default(587)
+  smtpUser    String
+  smtpPass    String
+  hourlyLimit Int        @default(200)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+
+  emailJobs   EmailJob[]
+}
+
+model EmailJob {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         SenderAccount @relation(fields: [senderId], references: [id])
+
+  recipientEmail String
+  subject        String
+  body           String
+  scheduledAt    DateTime
+  sentAt         DateTime?
+  status         EmailStatus   @default(SCHEDULED)
+  delaySeconds   Int           @default(2)
+  hourlyLimit    Int?
+  etherealUrl    String?
+  errorMessage   String?
+  attachments    Json?
+  idempotencyKey String        @unique
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId, status, scheduledAt])
+  @@index([senderId, status])
+}
